@@ -45,9 +45,12 @@ To show either section later, set `rsvp.enabled` or `guestbook.enabled` to `true
 
 ## Deploy to GitHub Pages
 
+This site publishes with GitHub Actions.
+
 1. Push this project to a GitHub repository.
 2. In the repository, open **Settings → Pages**.
-3. Set the source to the `main` branch and the root folder.
-4. Save. GitHub will publish the invitation at `https://<username>.github.io/<repository>/`.
+3. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+4. Open the **Actions** tab. The **Deploy to GitHub Pages** workflow should start after a push to `main`. You can also run it manually with **Run workflow**.
+5. When the workflow finishes, the invitation is available at `https://<username>.github.io/<repository>/`.
 
 Use relative paths only, which this project already does, so it works both as a project site and from a local server.
