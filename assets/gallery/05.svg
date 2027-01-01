@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Placeholder photograph">
+  <rect width="800" height="1000" fill="#f4eadc"/>
+  <rect x="80" y="80" width="640" height="840" fill="none" stroke="#5a1422" stroke-width="2"/>
+  <text x="400" y="500" text-anchor="middle" font-family="Georgia, serif" font-size="42" fill="#5a1422">05</text>
+  <text x="400" y="560" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#7a615c">Add photo</text>
+</svg>

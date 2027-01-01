@@ -1,0 +1,594 @@
+const DATA_URL = "data/wedding.json";
+const RSVP_KEY = "wedding-rsvp";
+const GUESTBOOK_KEY = "wedding-guestbook";
+
+const $ = (id) => document.getElementById(id);
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function assetUrl(path) {
+  return resolveAssetPath(path);
+}
+
+function applyTheme(theme = {}) {
+  const root = document.documentElement;
+  const map = {
+    wine: "--wine",
+    wineDeep: "--wine-deep",
+    cream: "--cream",
+    ivory: "--ivory",
+    gold: "--gold",
+    ink: "--ink",
+    muted: "--muted",
+    blush: "--blush",
+    champagne: "--champagne",
+    beige: "--beige",
+  };
+
+  Object.entries(map).forEach(([key, cssVar]) => {
+    if (theme[key]) root.style.setProperty(cssVar, theme[key]);
+  });
+}
+
+function formatDate(isoDate) {
+  const date = new Date(`${isoDate}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return isoDate;
+  return date.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+function weddingDateTime(data) {
+  return new Date(`${data.wedding.date}T${data.wedding.time || "00:00"}:00`);
+}
+
+function divider() {
+  return `<img class="divider" src="${assetUrl("assets/decor/divider.svg")}" alt="" />`;
+}
+
+function weddingHashtag(data) {
+  const raw = String(data.wedding?.hashtag || "").trim();
+  if (!raw) return "";
+  return raw.startsWith("#") ? raw : `#${raw}`;
+}
+
+function hashtagMarkup(data) {
+  const hashtag = weddingHashtag(data);
+  return hashtag ? `<p class="hashtag">${escapeHtml(hashtag)}</p>` : "";
+}
+
+function renderOpening(data) {
+  $("opening-eyebrow").textContent = data.hero.eyebrow;
+  $("opening-monogram").textContent = data.couple.monogram;
+  $("opening-names").innerHTML = `
+    <span>${escapeHtml(data.couple.partnerOne.firstName)}</span>
+    <em>and</em>
+    <span>${escapeHtml(data.couple.partnerTwo.firstName)}</span>
+  `;
+  $("opening-meta").textContent = `${data.wedding.dateDisplay} · ${data.wedding.cityDisplay}`;
+  const hashtag = weddingHashtag(data);
+  $("opening-hashtag").hidden = !hashtag;
+  $("opening-hashtag").textContent = hashtag;
+  $("enter-invite").textContent = data.opening?.enterLabel || data.hero.cta || "View invitation";
+}
+
+function renderHero(data) {
+  $("hero").innerHTML = `
+    <img class="floral floral-tl" src="${assetUrl("assets/decor/floral-corner.svg")}" alt="" />
+    <img class="floral floral-br" src="${assetUrl("assets/decor/floral-corner.svg")}" alt="" />
+    <div class="hero-frame">
+      <p class="eyebrow">${escapeHtml(data.hero.eyebrow)}</p>
+      <p class="monogram">${escapeHtml(data.couple.monogram)}</p>
+      <h1>
+        <span>${escapeHtml(data.couple.partnerOne.firstName)}</span>
+        <em>and</em>
+        <span>${escapeHtml(data.couple.partnerTwo.firstName)}</span>
+      </h1>
+      ${divider()}
+      <p class="hero-meta">${escapeHtml(data.wedding.dateDisplay)} · ${escapeHtml(data.wedding.cityDisplay)}</p>
+      <p class="hero-invite">${escapeHtml(data.hero.inviteLine)}</p>
+      ${hashtagMarkup(data)}
+      <a class="hero-cta" href="#families">${escapeHtml(data.hero.cta)}</a>
+    </div>
+  `;
+}
+
+function renderNav(data) {
+  const links = [
+    ["families", "Family"],
+    ["events", "Events"],
+    ["gallery", "Gallery"],
+    ["countdown", "Countdown"],
+    ["details", "Details"],
+    data.rsvp?.enabled ? ["rsvp", "RSVP"] : null,
+    data.guestbook?.enabled ? ["guestbook", "Wishes"] : null,
+  ].filter(Boolean);
+
+  $("nav").innerHTML = links
+    .map(([id, label]) => `<a href="#${id}">${escapeHtml(label)}</a>`)
+    .join("");
+}
+
+function renderFamilies(data) {
+  const sides = data.families.sides
+    .map(
+      (side) => `
+        <article class="family-card">
+          <p class="section-kicker">${escapeHtml(side.label)}</p>
+          <h3>${escapeHtml(side.parents)}</h3>
+          <p class="muted">${escapeHtml(side.note)}</p>
+        </article>
+      `
+    )
+    .join("");
+
+  $("families").innerHTML = `
+    <div class="wrap">
+      <p class="section-kicker">Invitation</p>
+      <h2>${escapeHtml(data.families.heading)}</h2>
+      ${divider()}
+      <p class="lede">${escapeHtml(data.families.intro)}</p>
+      <div class="family-grid">${sides}</div>
+    </div>
+  `;
+}
+
+function eventMapLink(event, fallbackLabel) {
+  const mapUrl = String(event.mapUrl || "").trim();
+  if (!mapUrl) return "";
+
+  const label = event.mapLabel || fallbackLabel || "Open in Maps";
+  return `<a class="map-btn" href="${escapeHtml(mapUrl)}" target="_blank" rel="noreferrer">${escapeHtml(label)}</a>`;
+}
+
+function renderEvents(data) {
+  const cards = data.events.items
+    .map(
+      (event) => `
+        <article class="event-card">
+          <p class="when">${escapeHtml(event.dateDisplay)} · ${escapeHtml(event.timeDisplay)}</p>
+          <h3>${escapeHtml(event.name)}</h3>
+          <p>${escapeHtml(event.venue)}</p>
+          <p class="muted">${escapeHtml(event.address)}</p>
+          <p class="muted">${escapeHtml(event.note)}</p>
+          ${eventMapLink(event, data.events.mapLabel)}
+        </article>
+      `
+    )
+    .join("");
+
+  $("events").innerHTML = `
+    <div class="wrap">
+      <p class="section-kicker">Save these dates</p>
+      <h2>${escapeHtml(data.events.heading)}</h2>
+      ${divider()}
+      <div class="event-grid">${cards}</div>
+    </div>
+  `;
+}
+
+function renderGallery(data) {
+  const photos = data.gallery.photos
+    .map(
+      (photo, index) => `
+        <button class="gallery-item" type="button" data-index="${index}">
+          <img src="${escapeHtml(assetUrl(photo.src))}" alt="${escapeHtml(photo.alt)}" />
+          <span>${escapeHtml(photo.caption)}</span>
+        </button>
+      `
+    )
+    .join("");
+
+  $("gallery").innerHTML = `
+    <div class="wrap">
+      <p class="section-kicker">Gallery</p>
+      <h2>${escapeHtml(data.gallery.heading)}</h2>
+      ${divider()}
+      <p class="lede">${escapeHtml(data.gallery.intro)}</p>
+      <div class="gallery-grid">${photos}</div>
+    </div>
+  `;
+
+  $("gallery").querySelectorAll(".gallery-item").forEach((button) => {
+    button.addEventListener("click", () => {
+      const photo = data.gallery.photos[Number(button.dataset.index)];
+      $("lightbox-image").src = assetUrl(photo.src);
+      $("lightbox-image").alt = photo.alt;
+      $("lightbox-caption").textContent = photo.caption;
+      $("lightbox").showModal();
+    });
+  });
+}
+
+function renderCountdownShell(data) {
+  $("countdown").innerHTML = `
+    <div class="wrap">
+      <p class="section-kicker">Countdown</p>
+      <h2>${escapeHtml(data.countdown.heading)}</h2>
+      ${divider()}
+      <div class="countdown-grid" id="countdown-grid">
+        <div class="countdown-cell" id="cell-days"><strong id="cd-days">0</strong><span>Days</span></div>
+        <div class="countdown-cell" id="cell-hours"><strong id="cd-hours">0</strong><span>Hours</span></div>
+        <div class="countdown-cell" id="cell-mins"><strong id="cd-mins">0</strong><span>Minutes</span></div>
+        <div class="countdown-cell" id="cell-secs"><strong id="cd-secs">0</strong><span>Seconds</span></div>
+      </div>
+      <p class="lede" id="countdown-complete" hidden>${escapeHtml(data.countdown.completeMessage)}</p>
+      <div class="calendar" id="calendar"></div>
+    </div>
+  `;
+}
+
+function updateCountdown(data) {
+  const target = weddingDateTime(data).getTime();
+  const diff = target - Date.now();
+
+  if (diff <= 0) {
+    $("countdown-grid").hidden = true;
+    $("countdown-complete").hidden = false;
+    return;
+  }
+
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const mins = Math.floor((diff % 3600000) / 60000);
+  const secs = Math.floor((diff % 60000) / 1000);
+  const previous = $("cd-secs").textContent;
+
+  $("cd-days").textContent = String(days);
+  $("cd-hours").textContent = String(hours).padStart(2, "0");
+  $("cd-mins").textContent = String(mins).padStart(2, "0");
+  $("cd-secs").textContent = String(secs).padStart(2, "0");
+
+  if (previous !== $("cd-secs").textContent) {
+    $("cell-secs").classList.remove("is-tick");
+    void $("cell-secs").offsetWidth;
+    $("cell-secs").classList.add("is-tick");
+  }
+}
+
+function renderCalendar(data) {
+  const wedding = new Date(`${data.wedding.date}T00:00:00`);
+  const year = wedding.getFullYear();
+  const month = wedding.getMonth();
+  const firstDay = new Date(year, month, 1);
+  const startOffset = (firstDay.getDay() + 6) % 7;
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const labels = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+
+  const cells = [
+    ...labels.map((label) => `<span class="dow">${label}</span>`),
+    ...Array.from({ length: startOffset }, () => "<span></span>"),
+    ...Array.from({ length: daysInMonth }, (_, index) => {
+      const day = index + 1;
+      const isWedding = day === wedding.getDate();
+      return `<span class="${isWedding ? "is-wedding" : ""}">${day}</span>`;
+    }),
+  ];
+
+  $("calendar").innerHTML = `
+    <h3>${wedding.toLocaleDateString("en-IN", { month: "long", year: "numeric" })}</h3>
+    <div class="calendar-grid">${cells.join("")}</div>
+  `;
+}
+
+function renderDetails(data) {
+  const schedule = data.schedule.items
+    .map(
+      (item) => `
+        <li>
+          <time>${escapeHtml(item.time)}</time>
+          <span>${escapeHtml(item.title)}</span>
+        </li>
+      `
+    )
+    .join("");
+
+  $("details").innerHTML = `
+    <div class="wrap">
+      <p class="section-kicker">Plan the day</p>
+      <h2>Details</h2>
+      ${divider()}
+      <div class="detail-grid">
+        <article class="detail-card">
+          <p class="section-kicker">${escapeHtml(data.venue.heading)}</p>
+          <h3>${escapeHtml(data.venue.name)}</h3>
+          <p>${escapeHtml(data.venue.address)}</p>
+          <p class="muted">${escapeHtml(data.venue.note)}</p>
+          <a class="map-btn" href="${escapeHtml(data.venue.mapUrl)}" target="_blank" rel="noreferrer">${escapeHtml(data.venue.mapLabel)}</a>
+        </article>
+        <article class="detail-card">
+          <p class="section-kicker">${escapeHtml(data.dressCode.heading)}</p>
+          <h3>${escapeHtml(data.dressCode.value)}</h3>
+          <p class="muted">${escapeHtml(data.dressCode.note)}</p>
+        </article>
+      </div>
+      <article class="detail-card schedule-card">
+        <p class="section-kicker">${escapeHtml(data.schedule.heading)}</p>
+        <h3>${escapeHtml(data.schedule.dateDisplay)}</h3>
+        <ul class="schedule-list">${schedule}</ul>
+      </article>
+    </div>
+  `;
+}
+
+function renderRsvp(data) {
+  if (!data.rsvp?.enabled) {
+    $("rsvp").hidden = true;
+    return;
+  }
+
+  const eventChecks = data.events.items
+    .map(
+      (event) => `
+        <label>
+          <input type="checkbox" name="events" value="${escapeHtml(event.name)}" />
+          ${escapeHtml(event.name)}
+        </label>
+      `
+    )
+    .join("");
+
+  $("rsvp").innerHTML = `
+    <div class="wrap">
+      <p class="section-kicker">Reply</p>
+      <h2>${escapeHtml(data.rsvp.heading)}</h2>
+      ${divider()}
+      <p class="lede">${escapeHtml(data.rsvp.intro)}</p>
+      <form class="panel" id="rsvp-form">
+        <label>${escapeHtml(data.rsvp.fields.name)}
+          <input name="name" required maxlength="80" />
+        </label>
+        <label>${escapeHtml(data.rsvp.fields.guests)}
+          <input name="guests" type="number" min="1" max="12" value="1" required />
+        </label>
+        <fieldset>
+          <legend>${escapeHtml(data.rsvp.fields.attending)}</legend>
+          <div class="choice-row">
+            <label><input type="radio" name="attending" value="yes" checked /> ${escapeHtml(data.rsvp.fields.attendingYes)}</label>
+            <label><input type="radio" name="attending" value="no" /> ${escapeHtml(data.rsvp.fields.attendingNo)}</label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>${escapeHtml(data.rsvp.fields.events)}</legend>
+          <div class="event-checks">${eventChecks}</div>
+        </fieldset>
+        <label>${escapeHtml(data.rsvp.fields.message)}
+          <textarea name="message" maxlength="400"></textarea>
+        </label>
+        <button class="btn" type="submit">Send RSVP</button>
+        <p class="form-status" id="rsvp-status"></p>
+      </form>
+    </div>
+  `;
+
+  $("rsvp-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const payload = {
+      name: form.get("name"),
+      guests: form.get("guests"),
+      attending: form.get("attending"),
+      events: form.getAll("events"),
+      message: form.get("message"),
+      savedAt: new Date().toISOString(),
+    };
+    const existing = JSON.parse(localStorage.getItem(RSVP_KEY) || "[]");
+    existing.push(payload);
+    localStorage.setItem(RSVP_KEY, JSON.stringify(existing));
+    event.currentTarget.reset();
+    $("rsvp-status").textContent = data.rsvp.successMessage;
+  });
+}
+
+function loadGuestbook(data) {
+  const stored = JSON.parse(localStorage.getItem(GUESTBOOK_KEY) || "[]");
+  return [...stored, ...(data.guestbook.seed || [])];
+}
+
+function renderGuestbookEntries(data) {
+  const entries = loadGuestbook(data)
+    .map(
+      (entry) => `
+        <article class="wish">
+          <strong>${escapeHtml(entry.name)}</strong>
+          <time datetime="${escapeHtml(entry.date)}">${escapeHtml(formatDate(entry.date))}</time>
+          <p>${escapeHtml(entry.message)}</p>
+        </article>
+      `
+    )
+    .join("");
+
+  $("guestbook-list").innerHTML = entries;
+}
+
+function renderGuestbook(data) {
+  if (!data.guestbook?.enabled) {
+    $("guestbook").hidden = true;
+    return;
+  }
+
+  $("guestbook").innerHTML = `
+    <div class="wrap">
+      <p class="section-kicker">Wishes</p>
+      <h2>${escapeHtml(data.guestbook.heading)}</h2>
+      ${divider()}
+      <p class="lede">${escapeHtml(data.guestbook.intro)}</p>
+      <form class="panel" id="guestbook-form">
+        <label>Name
+          <input name="name" required maxlength="80" placeholder="${escapeHtml(data.guestbook.namePlaceholder)}" />
+        </label>
+        <label>Message
+          <textarea name="message" required maxlength="400" placeholder="${escapeHtml(data.guestbook.messagePlaceholder)}"></textarea>
+        </label>
+        <button class="btn" type="submit">${escapeHtml(data.guestbook.submitLabel)}</button>
+      </form>
+      <div class="guestbook-list" id="guestbook-list"></div>
+    </div>
+  `;
+
+  renderGuestbookEntries(data);
+
+  $("guestbook-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const stored = JSON.parse(localStorage.getItem(GUESTBOOK_KEY) || "[]");
+    stored.unshift({
+      name: form.get("name"),
+      message: form.get("message"),
+      date: new Date().toISOString().slice(0, 10),
+    });
+    localStorage.setItem(GUESTBOOK_KEY, JSON.stringify(stored));
+    event.currentTarget.reset();
+    renderGuestbookEntries(data);
+  });
+}
+
+function renderGift(data) {
+  if (!data.gift?.enabled) {
+    $("gift").hidden = true;
+    return;
+  }
+
+  const showDetails = data.gift.showDetails !== false && Array.isArray(data.gift.details) && data.gift.details.length;
+  const details = showDetails
+    ? data.gift.details
+        .map((item) => `<p><strong>${escapeHtml(item.label)}:</strong> ${escapeHtml(item.value)}</p>`)
+        .join("")
+    : "";
+
+  $("gift").innerHTML = `
+    <div class="wrap">
+      <p class="section-kicker">Gifts</p>
+      <h2>${escapeHtml(data.gift.heading)}</h2>
+      ${divider()}
+      <p class="lede">${escapeHtml(data.gift.message)}</p>
+      ${
+        showDetails
+          ? `<button class="btn btn-ghost" type="button" id="gift-toggle">${escapeHtml(data.gift.revealLabel)}</button>
+      <div class="gift-details" id="gift-details">${details}</div>`
+          : ""
+      }
+    </div>
+  `;
+
+  if (showDetails) {
+    $("gift-toggle").addEventListener("click", () => {
+      $("gift-details").classList.toggle("is-open");
+    });
+  }
+}
+
+function renderFooter(data) {
+  $("footer").innerHTML = `
+    ${divider()}
+    <p class="signoff">${escapeHtml(data.couple.displayName)}</p>
+    <p>${escapeHtml(data.wedding.dateDisplay)} · ${escapeHtml(data.wedding.city)}</p>
+    ${hashtagMarkup(data)}
+    <p>${escapeHtml(data.footer.line)}</p>
+    <p>${escapeHtml(data.footer.signoff)}</p>
+  `;
+}
+
+function bindLightbox() {
+  $("lightbox").querySelector(".lightbox-close").addEventListener("click", () => {
+    $("lightbox").close();
+  });
+}
+
+function createPetals() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const field = $("petals");
+  const count = window.innerWidth < 760 ? 8 : 14;
+  field.innerHTML = Array.from({ length: count }, (_, index) => {
+    const left = (index * 17 + 8) % 100;
+    const delay = (index % 7) * 0.8;
+    const duration = 11 + (index % 5);
+    return `<span class="petal" style="left:${left}%;animation-delay:${delay}s;animation-duration:${duration}s"></span>`;
+  }).join("");
+}
+
+function observeReveals() {
+  const items = document.querySelectorAll(".reveal");
+  if (!("IntersectionObserver" in window)) {
+    items.forEach((item) => item.classList.add("is-visible"));
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.16 }
+  );
+
+  items.forEach((item) => observer.observe(item));
+}
+
+function enterInvitation(musicPlayer) {
+  $("opening").hidden = true;
+  $("app").hidden = false;
+  musicPlayer.show();
+  musicPlayer.play();
+  observeReveals();
+  window.scrollTo(0, 0);
+}
+
+async function init() {
+  try {
+    const response = await fetch(DATA_URL);
+    if (!response.ok) throw new Error("Could not load wedding.json");
+    const data = await response.json();
+
+    document.title = data.meta.title;
+    document.querySelector('meta[name="description"]').setAttribute("content", data.meta.description);
+
+    applyTheme(data.theme);
+    renderOpening(data);
+    renderHero(data);
+    renderNav(data);
+    renderFamilies(data);
+    renderEvents(data);
+    renderGallery(data);
+    renderCountdownShell(data);
+    renderCalendar(data);
+    renderDetails(data);
+    renderRsvp(data);
+    renderGuestbook(data);
+    renderGift(data);
+    renderFooter(data);
+    bindLightbox();
+    createPetals();
+
+    const musicPlayer = createMusicPlayer(data.music || {});
+    const hasMusic = await musicPlayer.prepare();
+    if (hasMusic) {
+      const started = await musicPlayer.play();
+      if (!started) musicPlayer.armAutoplay();
+    }
+    $("enter-invite").addEventListener("click", () => enterInvitation(musicPlayer));
+
+    updateCountdown(data);
+    setInterval(() => updateCountdown(data), 1000);
+
+    $("status").hidden = true;
+    $("opening").hidden = false;
+  } catch (error) {
+    $("status").textContent = "The invitation could not be loaded. Open this site through a local server or GitHub Pages.";
+    console.error(error);
+  }
+}
+
+init();

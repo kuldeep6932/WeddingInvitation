@@ -1,0 +1,244 @@
+
+{
+  "meta": {
+    "title": "Kuldeep & Pragati — Wedding Invitation",
+    "description": "Join us as we celebrate the wedding of Kuldeep Bhati and Pragati Singh in Roorkee and Mawana."
+  },
+  "theme": {
+    "wine": "#6d2c38",
+    "wineDeep": "#3d1820",
+    "cream": "#f6efe6",
+    "ivory": "#fffaf4",
+    "gold": "#b8956a",
+    "ink": "#3a2428",
+    "muted": "#7d6560",
+    "blush": "#e8cfc8",
+    "champagne": "#ead9c0",
+    "beige": "#efe4d6"
+  },
+  "opening": {
+    "enterLabel": "View invitation"
+  },
+  "music": {
+    "src": "assets/music/wedding-song.mp3",
+    "playLabel": "Play our song",
+    "pauseLabel": "Pause music",
+    "muteLabel": "Mute",
+    "unmuteLabel": "Unmute"
+  },
+  "couple": {
+    "partnerOne": {
+      "firstName": "Kuldeep",
+      "fullName": "Kuldeep Bhati",
+      "role": "Groom"
+    },
+    "partnerTwo": {
+      "firstName": "Pragati",
+      "fullName": "Pragati Singh",
+      "role": "Bride"
+    },
+    "monogram": "K · P",
+    "displayName": "Kuldeep & Pragati"
+  },
+  "wedding": {
+    "date": "2027-02-15",
+    "time": "22:30",
+    "timezone": "Asia/Kolkata",
+    "dateDisplay": "15 February 2027",
+    "dayDisplay": "Monday",
+    "city": "Roorkee & Mawana",
+    "cityDisplay": "Roorkee, Uttarakhand & Mawana, Meerut",
+    "hashtag": "#Prakul"
+  },
+  "hero": {
+    "eyebrow": "Together with their families",
+    "inviteLine": "request the pleasure of your company",
+    "cta": "View invitation"
+  },
+  "families": {
+    "heading": "With blessings from both families",
+    "intro": "We joyfully invite you to celebrate the wedding of our children.",
+    "sides": [
+      {
+        "label": "Groom's family",
+        "parents": "Mr. Yogendar Bhati",
+        "note": "and the Bhati family"
+      },
+      {
+        "label": "Bride's family",
+        "parents": "Mr. Vipin Kumar",
+        "note": "and the Singh family"
+      }
+    ]
+  },
+  "events": {
+    "heading": "Wedding Celebrations",
+    "mapLabel": "Open in Maps",
+    "items": [
+      {
+        "name": "Lagan / Sagai",
+        "date": "2027-02-13",
+        "dateDisplay": "Saturday, 13 February 2027",
+        "time": "12:00",
+        "timeDisplay": "12:00 PM onwards",
+        "venue": "Mawana",
+        "address": "Mawana, Meerut, Uttar Pradesh",
+        "note": "An auspicious beginning to our wedding celebrations, filled with blessings and family traditions.",
+        "mapUrl": "https://maps.app.goo.gl/rUvq8pgLxUrMscRW9"
+      },
+      {
+        "name": "Haldi",
+        "date": "2027-02-14",
+        "dateDisplay": "Sunday, 14 February 2027",
+        "time": "10:00",
+        "timeDisplay": "10:00 AM onwards",
+        "venue": "Home",
+        "address": "Mawana, Meerut, Uttar Pradesh",
+        "note": "A beautiful morning of turmeric, traditions, laughter and family blessings."
+      },
+      {
+        "name": "Mehendi",
+        "date": "2027-02-14",
+        "dateDisplay": "Sunday, 14 February 2027",
+        "time": "",
+        "timeDisplay": "At night",
+        "venue": "Home",
+        "address": "Mawana, Meerut, Uttar Pradesh",
+        "note": "An evening of henna, colours, music and joyful celebrations."
+      },
+      {
+        "name": "Sangeet",
+        "date": "2027-02-14",
+        "dateDisplay": "Sunday, 14 February 2027",
+        "time": "",
+        "timeDisplay": "At night",
+        "venue": "Home",
+        "address": "Mawana, Meerut, Uttar Pradesh",
+        "note": "A night of music, dance and unforgettable memories."
+      },
+      {
+        "name": "Wedding Ceremony",
+        "date": "2027-02-15",
+        "dateDisplay": "Monday, 15 February 2027",
+        "time": "22:30",
+        "timeDisplay": "10:30 PM onwards",
+        "venue": "Celebration Inn",
+        "address": "Roorkee, Uttarakhand",
+        "note": "Join us as we begin our forever together.",
+        "mapUrl": "https://maps.app.goo.gl/sfYtKhCe9CbpQJGD9"
+      }
+    ]
+  },
+  "gallery": {
+    "heading": "Our Moments",
+    "intro": "A glimpse into our journey and the memories we cherish.",
+    "photos": [
+      {
+        "src": "assets/gallery/01.svg",
+        "alt": "Couple photograph 1",
+        "caption": "Our beginning"
+      },
+      {
+        "src": "assets/gallery/02.svg",
+        "alt": "Couple photograph 2",
+        "caption": "Together"
+      },
+      {
+        "src": "assets/gallery/03.svg",
+        "alt": "Couple photograph 3",
+        "caption": "Beautiful memories"
+      },
+      {
+        "src": "assets/gallery/04.svg",
+        "alt": "Couple photograph 4",
+        "caption": "Our journey"
+      },
+      {
+        "src": "assets/gallery/05.svg",
+        "alt": "Couple photograph 5",
+        "caption": "Forever starts here"
+      },
+      {
+        "src": "assets/gallery/06.svg",
+        "alt": "Couple photograph 6",
+        "caption": "Save the date"
+      }
+    ]
+  },
+  "countdown": {
+    "heading": "Until we become one",
+    "completeMessage": "Today is the day!"
+  },
+  "venue": {
+    "heading": "Wedding Venue",
+    "name": "Celebration Inn",
+    "address": "Roorkee, Uttarakhand",
+    "mapUrl": "https://maps.app.goo.gl/sfYtKhCe9CbpQJGD9",
+    "mapLabel": "Get Directions",
+    "note": "We look forward to celebrating this special day with you."
+  },
+  "dressCode": {
+    "heading": "Dress Code",
+    "value": "Ethnic Attire",
+    "note": "Dress up in your favourite traditional and festive outfits."
+  },
+  "schedule": {
+    "heading": "Wedding Day",
+    "dateDisplay": "Monday, 15 February 2027",
+    "items": [
+      {
+        "time": "4:00 PM",
+        "title": "Ghurchadi"
+      },
+      {
+        "time": "6:00 PM",
+        "title": "Baraat Departure from Mawana"
+      },
+      {
+        "time": "8:00 PM",
+        "title": "Baraat Welcome & Dinner"
+      },
+      {
+        "time": "10:30 PM",
+        "title": "Varmala"
+      }
+    ]
+  },
+  "rsvp": {
+    "enabled": false,
+    "heading": "RSVP",
+    "intro": "We would love to know if you can join us.",
+    "deadline": "",
+    "successMessage": "Thank you for your response.",
+    "fields": {
+      "name": "Full name",
+      "guests": "Number of guests",
+      "attending": "Will you attend?",
+      "attendingYes": "Joyfully accept",
+      "attendingNo": "Regretfully decline",
+      "events": "Events you will join",
+      "message": "A note for the couple"
+    }
+  },
+  "guestbook": {
+    "enabled": false,
+    "heading": "Guestbook",
+    "intro": "Leave a wish for Kuldeep and Pragati.",
+    "submitLabel": "Send wishes",
+    "namePlaceholder": "Your name",
+    "messagePlaceholder": "Write your blessing",
+    "seed": []
+  },
+  "gift": {
+    "enabled": false,
+    "showDetails": false,
+    "heading": "With love",
+    "message": "Your presence is our gift.",
+    "revealLabel": "View gift details",
+    "details": []
+  },
+  "footer": {
+    "line": "We cannot wait to celebrate with you.",
+    "signoff": "With love, Kuldeep & Pragati"
+  }
+}

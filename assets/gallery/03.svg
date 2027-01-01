@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Placeholder photograph">
+  <rect width="800" height="1000" fill="#4a1620"/>
+  <path d="M120 780 L400 220 L680 780 Z" fill="none" stroke="#c6a36a" stroke-width="2" opacity="0.65"/>
+  <text x="400" y="560" text-anchor="middle" font-family="Georgia, serif" font-size="42" fill="#f4eadc">03</text>
+  <text x="400" y="860" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#c6a36a">Add photo</text>
+</svg>
