@@ -1,23 +1,23 @@
-
 {
   "meta": {
     "title": "Kuldeep & Pragati — Wedding Invitation",
     "description": "Join us as we celebrate the wedding of Kuldeep Bhati and Pragati Singh in Roorkee and Mawana."
   },
   "theme": {
-    "wine": "#6d2c38",
-    "wineDeep": "#3d1820",
-    "cream": "#f6efe6",
-    "ivory": "#fffaf4",
-    "gold": "#b8956a",
-    "ink": "#3a2428",
-    "muted": "#7d6560",
-    "blush": "#e8cfc8",
-    "champagne": "#ead9c0",
-    "beige": "#efe4d6"
+    "maroon": "#7f1740",
+    "crimson": "#d81b60",
+    "marigold": "#f59e0b",
+    "teal": "#0e7a7d",
+    "gold": "#c9962b",
+    "cream": "#fcefe9",
+    "ivory": "#fffaf5",
+    "ink": "#4a2330",
+    "muted": "#7a5560"
   },
   "opening": {
-    "enterLabel": "View invitation"
+    "enterLabel": "Open invite",
+    "blessing": "|| Shree Ganeshay Namah ||",
+    "intro": "An invitation for the wedding of"
   },
   "music": {
     "src": "assets/music/wedding-song.mp3",
@@ -53,7 +53,13 @@
   "hero": {
     "eyebrow": "Together with their families",
     "inviteLine": "request the pleasure of your company",
-    "cta": "View invitation"
+    "cta": "View invitation",
+    "shloka": [
+      "वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ ।",
+      "निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥"
+    ],
+    "title": "शुभ विवाह",
+    "scroll": "Scroll down"
   },
   "families": {
     "heading": "With blessings from both families",

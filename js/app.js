@@ -19,16 +19,15 @@ function assetUrl(path) {
 function applyTheme(theme = {}) {
   const root = document.documentElement;
   const map = {
-    wine: "--wine",
-    wineDeep: "--wine-deep",
+    maroon: "--maroon",
+    crimson: "--crimson",
+    marigold: "--marigold",
+    teal: "--teal",
+    gold: "--gold",
     cream: "--cream",
     ivory: "--ivory",
-    gold: "--gold",
     ink: "--ink",
     muted: "--muted",
-    blush: "--blush",
-    champagne: "--champagne",
-    beige: "--beige",
   };
 
   Object.entries(map).forEach(([key, cssVar]) => {
@@ -66,38 +65,48 @@ function hashtagMarkup(data) {
 }
 
 function renderOpening(data) {
-  $("opening-eyebrow").textContent = data.hero.eyebrow;
-  $("opening-monogram").textContent = data.couple.monogram;
-  $("opening-names").innerHTML = `
-    <span>${escapeHtml(data.couple.partnerOne.firstName)}</span>
-    <em>and</em>
-    <span>${escapeHtml(data.couple.partnerTwo.firstName)}</span>
-  `;
-  $("opening-meta").textContent = `${data.wedding.dateDisplay} · ${data.wedding.cityDisplay}`;
-  const hashtag = weddingHashtag(data);
-  $("opening-hashtag").hidden = !hashtag;
-  $("opening-hashtag").textContent = hashtag;
-  $("enter-invite").textContent = data.opening?.enterLabel || data.hero.cta || "View invitation";
+  $("opening-blessing").textContent = data.opening?.blessing || "";
+  $("opening-eyebrow").textContent = data.opening?.intro || data.hero.eyebrow;
+  $("opening-names").innerHTML = namesMarkup(data);
+  $("enter-invite").innerHTML = `<span>${escapeHtml(data.opening?.enterLabel || "Open invite")}</span>`;
+}
+
+function namesMarkup(data) {
+  return `<span>${escapeHtml(data.couple.partnerOne.firstName)}</span><em>&amp;</em><span>${escapeHtml(data.couple.partnerTwo.firstName)}</span>`;
+}
+
+function dateParts(data) {
+  const date = new Date(`${data.wedding.date}T00:00:00`);
+  return {
+    weekday: date.toLocaleDateString("en-IN", { weekday: "long" }),
+    day: date.getDate(),
+    month: date.toLocaleDateString("en-IN", { month: "long" }),
+    year: date.getFullYear(),
+  };
 }
 
 function renderHero(data) {
+  const parts = dateParts(data);
+  const shloka = (data.hero.shloka || []).map((line) => `<span>${escapeHtml(line)}</span>`).join("");
   $("hero").innerHTML = `
-    <img class="floral floral-tl" src="${assetUrl("assets/decor/floral-corner.svg")}" alt="" />
-    <img class="floral floral-br" src="${assetUrl("assets/decor/floral-corner.svg")}" alt="" />
+    <div class="toran" aria-hidden="true"></div>
     <div class="hero-frame">
-      <p class="eyebrow">${escapeHtml(data.hero.eyebrow)}</p>
-      <p class="monogram">${escapeHtml(data.couple.monogram)}</p>
-      <h1>
-        <span>${escapeHtml(data.couple.partnerOne.firstName)}</span>
-        <em>and</em>
-        <span>${escapeHtml(data.couple.partnerTwo.firstName)}</span>
-      </h1>
-      ${divider()}
-      <p class="hero-meta">${escapeHtml(data.wedding.dateDisplay)} · ${escapeHtml(data.wedding.cityDisplay)}</p>
-      <p class="hero-invite">${escapeHtml(data.hero.inviteLine)}</p>
+      <p class="om" aria-hidden="true">ॐ</p>
+      ${shloka ? `<p class="shloka">${shloka}</p>` : ""}
+      ${data.hero.title ? `<p class="hero-title">${escapeHtml(data.hero.title)}</p>` : ""}
+      <h1>${namesMarkup(data)}</h1>
+      <div class="date-block">
+        <span class="dow">${escapeHtml(parts.weekday)}</span>
+        <strong>${parts.day}</strong>
+        <span class="dow">${escapeHtml(parts.month)}</span>
+        <span class="year">${parts.year}</span>
+      </div>
+      <p class="hero-meta">${escapeHtml(data.wedding.cityDisplay)}</p>
+      <p class="hero-invite">${escapeHtml(data.hero.eyebrow)} ${escapeHtml(data.hero.inviteLine)}</p>
       ${hashtagMarkup(data)}
-      <a class="hero-cta" href="#families">${escapeHtml(data.hero.cta)}</a>
     </div>
+    <img class="mandap" src="${assetUrl("assets/decor/mandap.svg")}" alt="" />
+    <a class="scroll-hint" href="#families"><i></i><span>${escapeHtml(data.hero.scroll || "Scroll down")}</span></a>
   `;
 }
 
@@ -122,6 +131,7 @@ function renderFamilies(data) {
     .map(
       (side) => `
         <article class="family-card">
+          <img class="bloom" src="${assetUrl("assets/decor/marigold.svg")}" alt="" />
           <p class="section-kicker">${escapeHtml(side.label)}</p>
           <h3>${escapeHtml(side.parents)}</h3>
           <p class="muted">${escapeHtml(side.note)}</p>
@@ -132,10 +142,14 @@ function renderFamilies(data) {
 
   $("families").innerHTML = `
     <div class="wrap">
+      <div class="invite-card">
+        <p class="script">You're Invited</p>
+        ${divider()}
+        <p class="lede">${escapeHtml(data.families.intro)}</p>
+      </div>
       <p class="section-kicker">Invitation</p>
       <h2>${escapeHtml(data.families.heading)}</h2>
       ${divider()}
-      <p class="lede">${escapeHtml(data.families.intro)}</p>
       <div class="family-grid">${sides}</div>
     </div>
   `;
@@ -150,17 +164,22 @@ function eventMapLink(event, fallbackLabel) {
 }
 
 function renderEvents(data) {
+  const garland = assetUrl("assets/decor/arch-garland.svg");
   const cards = data.events.items
     .map(
-      (event) => `
-        <article class="event-card">
-          <p class="when">${escapeHtml(event.dateDisplay)} · ${escapeHtml(event.timeDisplay)}</p>
-          <h3>${escapeHtml(event.name)}</h3>
-          <p>${escapeHtml(event.venue)}</p>
-          <p class="muted">${escapeHtml(event.address)}</p>
-          <p class="muted">${escapeHtml(event.note)}</p>
-          ${eventMapLink(event, data.events.mapLabel)}
-        </article>
+      (event, index) => `
+        <div class="arch tone-${index % 4}">
+          <article class="arch-card event-card">
+            <img class="arch-garland" src="${garland}" alt="" />
+            <h3>${escapeHtml(event.name)}</h3>
+            <p class="when">${escapeHtml(event.dateDisplay)}</p>
+            <p class="time">${escapeHtml(event.timeDisplay)}</p>
+            <p class="note">${escapeHtml(event.note)}</p>
+            <p class="venue">${escapeHtml(event.venue)}</p>
+            <p class="muted address">${escapeHtml(event.address)}</p>
+            ${eventMapLink(event, data.events.mapLabel)}
+          </article>
+        </div>
       `
     )
     .join("");
@@ -259,9 +278,9 @@ function renderCalendar(data) {
   const year = wedding.getFullYear();
   const month = wedding.getMonth();
   const firstDay = new Date(year, month, 1);
-  const startOffset = (firstDay.getDay() + 6) % 7;
+  const startOffset = firstDay.getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const labels = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+  const labels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
   const cells = [
     ...labels.map((label) => `<span class="dow">${label}</span>`),
@@ -274,8 +293,12 @@ function renderCalendar(data) {
   ];
 
   $("calendar").innerHTML = `
-    <h3>${wedding.toLocaleDateString("en-IN", { month: "long", year: "numeric" })}</h3>
-    <div class="calendar-grid">${cells.join("")}</div>
+    <div class="arch cal-arch">
+      <div class="arch-card">
+        <h3>${wedding.toLocaleDateString("en-IN", { month: "long", year: "numeric" })}</h3>
+        <div class="calendar-grid">${cells.join("")}</div>
+      </div>
+    </div>
   `;
 }
 
@@ -293,28 +316,28 @@ function renderDetails(data) {
 
   $("details").innerHTML = `
     <div class="wrap">
-      <p class="section-kicker">Plan the day</p>
-      <h2>Details</h2>
-      ${divider()}
-      <div class="detail-grid">
-        <article class="detail-card">
-          <p class="section-kicker">${escapeHtml(data.venue.heading)}</p>
-          <h3>${escapeHtml(data.venue.name)}</h3>
-          <p>${escapeHtml(data.venue.address)}</p>
-          <p class="muted">${escapeHtml(data.venue.note)}</p>
-          <a class="map-btn" href="${escapeHtml(data.venue.mapUrl)}" target="_blank" rel="noreferrer">${escapeHtml(data.venue.mapLabel)}</a>
-        </article>
-        <article class="detail-card">
-          <p class="section-kicker">${escapeHtml(data.dressCode.heading)}</p>
-          <h3>${escapeHtml(data.dressCode.value)}</h3>
-          <p class="muted">${escapeHtml(data.dressCode.note)}</p>
+      <p class="section-kicker">${escapeHtml(data.venue.heading)}</p>
+      <h2>How To Reach</h2>
+      <div class="arch arch-wide">
+        <article class="arch-card detail-card">
+          <img class="arch-garland" src="${assetUrl("assets/decor/arch-garland.svg")}" alt="" />
+          <div class="venue-head">
+            <h3>${escapeHtml(data.venue.name)}</h3>
+            <p>${escapeHtml(data.venue.address)}</p>
+            <p class="note">${escapeHtml(data.venue.note)}</p>
+            <a class="map-btn" href="${escapeHtml(data.venue.mapUrl)}" target="_blank" rel="noreferrer">${escapeHtml(data.venue.mapLabel)}</a>
+          </div>
+          <div class="detail-block">
+            <h4>${escapeHtml(data.dressCode.heading)} · ${escapeHtml(data.dressCode.value)}</h4>
+            <p class="muted">${escapeHtml(data.dressCode.note)}</p>
+          </div>
+          <div class="detail-block">
+            <h4>${escapeHtml(data.schedule.heading)}</h4>
+            <p class="muted">${escapeHtml(data.schedule.dateDisplay)}</p>
+            <ul class="schedule-list">${schedule}</ul>
+          </div>
         </article>
       </div>
-      <article class="detail-card schedule-card">
-        <p class="section-kicker">${escapeHtml(data.schedule.heading)}</p>
-        <h3>${escapeHtml(data.schedule.dateDisplay)}</h3>
-        <ul class="schedule-list">${schedule}</ul>
-      </article>
     </div>
   `;
 }
@@ -488,12 +511,13 @@ function renderGift(data) {
 
 function renderFooter(data) {
   $("footer").innerHTML = `
+    <div class="toran" aria-hidden="true"></div>
+    <p class="script">With love &amp; blessings</p>
+    <p class="signoff">${escapeHtml(data.footer.line)}</p>
     ${divider()}
-    <p class="signoff">${escapeHtml(data.couple.displayName)}</p>
+    <p class="couple">${escapeHtml(data.couple.displayName)}</p>
     <p>${escapeHtml(data.wedding.dateDisplay)} · ${escapeHtml(data.wedding.city)}</p>
     ${hashtagMarkup(data)}
-    <p>${escapeHtml(data.footer.line)}</p>
-    <p>${escapeHtml(data.footer.signoff)}</p>
   `;
 }
 
@@ -506,12 +530,13 @@ function bindLightbox() {
 function createPetals() {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const field = $("petals");
-  const count = window.innerWidth < 760 ? 8 : 14;
+  const count = window.innerWidth < 760 ? 12 : 22;
   field.innerHTML = Array.from({ length: count }, (_, index) => {
     const left = (index * 17 + 8) % 100;
-    const delay = (index % 7) * 0.8;
-    const duration = 11 + (index % 5);
-    return `<span class="petal" style="left:${left}%;animation-delay:${delay}s;animation-duration:${duration}s"></span>`;
+    const delay = -((index * 1.7) % 14);
+    const duration = 11 + (index % 6);
+    const size = 0.5 + (index % 4) * 0.12;
+    return `<span class="petal p${index % 3}" style="left:${left}%;animation-delay:${delay}s;animation-duration:${duration}s;--s:${size}"></span>`;
   }).join("");
 }
 
@@ -538,12 +563,19 @@ function observeReveals() {
 }
 
 function enterInvitation(musicPlayer) {
-  $("opening").hidden = true;
-  $("app").hidden = false;
+  const opening = $("opening");
+  if (opening.classList.contains("is-opening")) return;
+  opening.classList.add("is-opening");
   musicPlayer.show();
   musicPlayer.play();
-  observeReveals();
-  window.scrollTo(0, 0);
+
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.setTimeout(() => {
+    opening.hidden = true;
+    $("app").hidden = false;
+    observeReveals();
+    window.scrollTo(0, 0);
+  }, reduced ? 0 : 1900);
 }
 
 async function init() {
