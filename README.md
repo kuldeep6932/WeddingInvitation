@@ -12,6 +12,16 @@ This is an original site for a personal wedding invitation. It is ready to host 
 4. The Our Moments gallery is hidden for now. The code is still in the project. Set `gallery.enabled` to `true` in the invite JSON when you want to add photos.
 5. Save and refresh the page.
 
+## WhatsApp link preview
+
+WhatsApp reads the Open Graph tags in each invite page. The preview photo is a dedicated 1200 × 630 image, not the opening screen.
+
+- Pragati's invite uses `pragati/whatsapp-invite.jpg`
+- Kuldeep's invite uses `kuldeep/whatsapp-invite.jpg`
+- The home page uses `assets/preview/whatsapp-invite.jpg`
+
+After you push and the GitHub Pages deploy finishes, paste the invite link into a new WhatsApp chat. WhatsApp caches previews, so an older chat may keep showing the previous card for a while.
+
 Kuldeep's invite keeps his name first. Pragati's invite keeps her name first. Each file has its own `events` and `schedule`, so the two invitations can list different functions.
 
 ## Preview locally
