@@ -1,6 +1,7 @@
 function resolveAssetPath(path) {
   const clean = String(path || "").replace(/^\//, "");
-  return new URL(clean, window.location.href).href;
+  const root = typeof siteRootUrl === "function" ? siteRootUrl() : document.baseURI || window.location.href;
+  return new URL(clean, root).href;
 }
 
 async function musicFileExists(src) {

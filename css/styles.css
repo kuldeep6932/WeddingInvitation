@@ -66,7 +66,8 @@ select {
 .app[hidden],
 .opening[hidden],
 .music-player[hidden],
-.status[hidden] {
+.status[hidden],
+.section[hidden] {
   display: none;
 }
 
@@ -80,6 +81,74 @@ select {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   font-size: 0.82rem;
+}
+
+.status a {
+  color: var(--maroon);
+}
+
+.chooser-page {
+  min-height: 100vh;
+}
+
+.chooser {
+  min-height: 100vh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 2rem 1.25rem;
+  text-align: center;
+}
+
+.chooser h1 {
+  margin: 0.4rem 0 0.6rem;
+  font-family: var(--display);
+  font-size: clamp(2.4rem, 8vw, 4.2rem);
+  font-weight: 600;
+}
+
+.chooser h1 em {
+  font-style: italic;
+  color: var(--gold);
+  font-weight: 500;
+}
+
+.chooser-copy {
+  margin: 0 0 1.6rem;
+  color: var(--muted);
+}
+
+.chooser-actions {
+  display: grid;
+  gap: 1rem;
+  width: min(34rem, 100%);
+}
+
+.chooser-card {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1.3rem 1.2rem;
+  border: 1px solid var(--line);
+  background: rgba(255, 250, 245, 0.88);
+  color: inherit;
+  text-decoration: none;
+  box-shadow: var(--shadow);
+}
+
+.chooser-card strong {
+  font-family: var(--display);
+  font-size: 1.7rem;
+}
+
+.chooser-card span:last-child {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+@media (min-width: 720px) {
+  .chooser-actions {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 /* ---------- Shared type ---------- */

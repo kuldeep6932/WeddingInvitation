@@ -1,6 +1,7 @@
-const DATA_URL = "data/wedding.json";
-const RSVP_KEY = "wedding-rsvp";
-const GUESTBOOK_KEY = "wedding-guestbook";
+const INVITE_SLUG = getInviteSlug();
+const DATA_URL = INVITE_SLUG ? inviteDataUrl(INVITE_SLUG) : "";
+const RSVP_KEY = `wedding-rsvp-${INVITE_SLUG || "default"}`;
+const GUESTBOOK_KEY = `wedding-guestbook-${INVITE_SLUG || "default"}`;
 
 const $ = (id) => document.getElementById(id);
 
@@ -51,6 +52,10 @@ function weddingDateTime(data) {
 
 function divider() {
   return `<img class="divider" src="${assetUrl("assets/decor/divider.svg")}" alt="" />`;
+}
+
+function sectionHref(id) {
+  return `${window.location.pathname}${window.location.search}#${id}`;
 }
 
 function weddingHashtag(data) {
@@ -106,7 +111,7 @@ function renderHero(data) {
       ${hashtagMarkup(data)}
     </div>
     <img class="mandap" src="${assetUrl("assets/decor/mandap.svg")}" alt="" />
-    <a class="scroll-hint" href="#families"><i></i><span>${escapeHtml(data.hero.scroll || "Scroll down")}</span></a>
+    <a class="scroll-hint" href="${sectionHref("families")}"><i></i><span>${escapeHtml(data.hero.scroll || "Scroll down")}</span></a>
   `;
 }
 
@@ -114,7 +119,7 @@ function renderNav(data) {
   const links = [
     ["families", "Family"],
     ["events", "Events"],
-    ["gallery", "Gallery"],
+    data.gallery?.enabled ? ["gallery", "Gallery"] : null,
     ["countdown", "Countdown"],
     ["details", "Details"],
     data.rsvp?.enabled ? ["rsvp", "RSVP"] : null,
@@ -122,7 +127,7 @@ function renderNav(data) {
   ].filter(Boolean);
 
   $("nav").innerHTML = links
-    .map(([id, label]) => `<a href="#${id}">${escapeHtml(label)}</a>`)
+    .map(([id, label]) => `<a href="${sectionHref(id)}">${escapeHtml(label)}</a>`)
     .join("");
 }
 
@@ -195,6 +200,11 @@ function renderEvents(data) {
 }
 
 function renderGallery(data) {
+  if (!data.gallery?.enabled) {
+    $("gallery").hidden = true;
+    return;
+  }
+
   const photos = data.gallery.photos
     .map(
       (photo, index) => `
@@ -580,8 +590,9 @@ function enterInvitation(musicPlayer) {
 
 async function init() {
   try {
+    if (!INVITE_SLUG) throw new Error("Missing invite path");
     const response = await fetch(DATA_URL);
-    if (!response.ok) throw new Error("Could not load wedding.json");
+    if (!response.ok) throw new Error(`Could not load ${INVITE_SLUG}.json`);
     const data = await response.json();
 
     document.title = data.meta.title;
@@ -618,7 +629,7 @@ async function init() {
     $("status").hidden = true;
     $("opening").hidden = false;
   } catch (error) {
-    $("status").textContent = "The invitation could not be loaded. Open this site through a local server or GitHub Pages.";
+    $("status").innerHTML = `The invitation could not be loaded. Open <a href="${resolveAssetPath("kuldeep/")}">Kuldeep's invite</a> or <a href="${resolveAssetPath("pragati/")}">Pragati's invite</a>.`;
     console.error(error);
   }
 }

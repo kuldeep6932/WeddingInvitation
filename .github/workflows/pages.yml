@@ -27,7 +27,7 @@ jobs:
       - name: Prepare site
         run: |
           mkdir -p _site
-          cp -R index.html css js data assets _site/
+          cp -R index.html invite.html 404.html css js data assets kuldeep pragati _site/
           touch _site/.nojekyll
 
       - name: Setup Pages
