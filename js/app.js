@@ -572,6 +572,118 @@ function observeReveals() {
   items.forEach((item) => observer.observe(item));
 }
 
+function navSectionLinks() {
+  return [...$("nav").querySelectorAll("a")]
+    .map((link) => {
+      const id = String(link.getAttribute("href") || "").split("#")[1];
+      return { link, section: id ? document.getElementById(id) : null };
+    })
+    .filter((item) => item.section && !item.section.hidden);
+}
+
+function updateActiveNav() {
+  const items = navSectionLinks();
+  if (!items.length) return;
+
+  const nav = $("nav");
+  const marker = window.scrollY + (nav?.offsetHeight || 0) + 28;
+  const hero = $("hero");
+  const onHero = Boolean(hero) && window.scrollY < hero.offsetHeight - 90;
+  let active = items[0];
+
+  items.forEach((item) => {
+    if (item.section.offsetTop <= marker) active = item;
+  });
+
+  items.forEach(({ link }) => {
+    const isActive = !onHero && link === active.link;
+    link.classList.toggle("is-active", isActive);
+    if (isActive) link.setAttribute("aria-current", "true");
+    else link.removeAttribute("aria-current");
+  });
+
+  if (!onHero && active && nav) {
+    const left = active.link.offsetLeft - (nav.clientWidth - active.link.offsetWidth) / 2;
+    nav.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+  }
+}
+
+function bindNavHighlight() {
+  updateActiveNav();
+  window.addEventListener("scroll", updateActiveNav, { passive: true });
+  window.addEventListener("resize", updateActiveNav);
+  $("nav").addEventListener("click", (event) => {
+    const link = event.target.closest("a");
+    if (!link) return;
+    window.setTimeout(updateActiveNav, 80);
+  });
+}
+
+function setScrollHintPinned(pinned) {
+  const hint = document.querySelector(".scroll-hint");
+  if (!hint) return;
+  hint.classList.toggle("is-pinned", pinned);
+}
+
+function startAutoScroll() {
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setScrollHintPinned(true);
+  if (reduced) return;
+
+  let stopped = false;
+  let frame = 0;
+  let last = 0;
+  const speed = 34;
+  const startDelay = 2400;
+
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    window.cancelAnimationFrame(frame);
+    document.documentElement.classList.remove("is-auto-scrolling");
+    setScrollHintPinned(window.scrollY < 40);
+    window.removeEventListener("wheel", stop);
+    window.removeEventListener("touchstart", stop);
+    window.removeEventListener("pointerdown", stop);
+    window.removeEventListener("keydown", onKey);
+  };
+
+  const onKey = (event) => {
+    if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " ", "Spacebar"].includes(event.key)) {
+      stop();
+    }
+  };
+
+  window.addEventListener("wheel", stop, { passive: true });
+  window.addEventListener("touchstart", stop, { passive: true });
+  window.addEventListener("pointerdown", stop);
+  window.addEventListener("keydown", onKey);
+
+  window.setTimeout(() => {
+    if (stopped) return;
+    document.documentElement.classList.add("is-auto-scrolling");
+    setScrollHintPinned(false);
+    last = performance.now();
+
+    const step = (now) => {
+      if (stopped) return;
+      const delta = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const next = Math.min(max, window.scrollY + speed * delta);
+      window.scrollTo(0, next);
+      updateActiveNav();
+      if (next >= max - 1) {
+        stop();
+        return;
+      }
+      frame = window.requestAnimationFrame(step);
+    };
+
+    frame = window.requestAnimationFrame(step);
+  }, startDelay);
+}
+
 function enterInvitation(musicPlayer) {
   const opening = $("opening");
   if (opening.classList.contains("is-opening")) return;
@@ -585,6 +697,8 @@ function enterInvitation(musicPlayer) {
     $("app").hidden = false;
     observeReveals();
     window.scrollTo(0, 0);
+    bindNavHighlight();
+    startAutoScroll();
   }, reduced ? 0 : 1900);
 }
 

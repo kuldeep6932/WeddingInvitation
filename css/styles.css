@@ -28,6 +28,10 @@ html {
   scroll-behavior: smooth;
 }
 
+html.is-auto-scrolling {
+  scroll-behavior: auto;
+}
+
 body {
   margin: 0;
   color: var(--ink);
@@ -573,6 +577,20 @@ select {
   text-shadow: 0 0 8px #fff8f2, 0 0 14px #fff8f2;
 }
 
+.scroll-hint.is-pinned {
+  position: fixed;
+  left: 50%;
+  bottom: 1.15rem;
+  z-index: 12;
+  margin: 0;
+  padding: 0.45rem 0.85rem 0.4rem;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: rgba(255, 250, 245, 0.9);
+  box-shadow: 0 10px 24px rgba(127, 23, 64, 0.14);
+  text-shadow: none;
+}
+
 .scroll-hint i {
   width: 1.1rem;
   height: 1.7rem;
@@ -623,6 +641,11 @@ select {
 
 .nav a:hover {
   background: rgba(216, 27, 96, 0.1);
+}
+
+.nav a.is-active {
+  background: var(--maroon);
+  color: var(--ivory);
 }
 
 /* ---------- Sections ---------- */
@@ -1450,7 +1473,8 @@ legend {
   .door-knob,
   .scroll-hint i::after,
   .countdown-cell.is-tick strong,
-  .music-player.is-playing .music-bars i {
+  .music-player.is-playing .music-bars i,
+  .nav a {
     animation: none;
     transition: none;
     opacity: 1;
